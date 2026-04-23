@@ -1,0 +1,129 @@
+<svg viewBox="0 0 900 860" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#666" />
+    </marker>
+    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#4caf50" />
+    </marker>
+    <marker id="arrowhead-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#2196f3" />
+    </marker>
+    <marker id="arrowhead-purple" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#7b1fa2" />
+    </marker>
+  </defs>
+
+  <!-- 远程设备（顶部） -->
+  <rect x="250" y="10" width="400" height="120" rx="8" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="450" y="35" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="bold" fill="#6a1b9a">远程设备（用户手机）</text>
+
+  <rect x="300" y="55" width="300" height="60" rx="6" fill="#fff" stroke="#7b1fa2" stroke-width="1.5"/>
+  <text x="450" y="80" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="bold" fill="#333">Paseo Mobile App</text>
+  <text x="450" y="98" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#666">iOS / Android / Expo</text>
+
+  <!-- 本地 Mac（底部） -->
+  <rect x="10" y="620" width="880" height="170" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+  <text x="30" y="648" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="bold" fill="#1565c0">本地 Mac (用户电脑)</text>
+
+  <rect x="30" y="670" width="110" height="90" rx="6" fill="#fff" stroke="#1976d2" stroke-width="1.5"/>
+  <text x="85" y="700" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="bold" fill="#333">Paseo CLI</text>
+  <text x="85" y="720" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#666">命令行工具</text>
+  <text x="85" y="740" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#666">localhost:6767</text>
+
+  <rect x="170" y="670" width="400" height="100" rx="6" fill="#fff" stroke="#1976d2" stroke-width="1.5"/>
+  <text x="370" y="695" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="bold" fill="#333">Paseo Daemon (PID 89754)</text>
+  <text x="370" y="712" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#666">Node.js 进程</text>
+
+  <rect x="190" y="725" width="160" height="30" rx="4" fill="#e1f5fe" stroke="#0288d1" stroke-width="1"/>
+  <text x="270" y="744" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#333">WebSocket Server :6767</text>
+
+  <rect x="370" y="725" width="180" height="30" rx="4" fill="#e1f5fe" stroke="#0288d1" stroke-width="1"/>
+  <text x="460" y="744" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#333">Relay Transport (wss://)</text>
+
+  <rect x="600" y="670" width="140" height="90" rx="4" fill="#fff3e0" stroke="#ef6c00" stroke-width="1"/>
+  <text x="670" y="700" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="bold" fill="#333">DNS 解析</text>
+  <text x="670" y="718" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#666">/etc/hosts</text>
+  <text x="670" y="736" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#666">106.52.40.152</text>
+  <text x="670" y="750" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#666">paseo.up2ai.top</text>
+
+  <!-- 腾讯云主机（右侧中间） -->
+  <rect x="490" y="200" width="400" height="320" rx="8" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+  <text x="510" y="228" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="bold" fill="#2e7d32">腾讯云主机 (tencent_gz_6)</text>
+  <text x="510" y="246" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#555">106.52.40.152</text>
+
+  <rect x="510" y="260" width="360" height="120" rx="6" fill="#fff" stroke="#388e3c" stroke-width="1.5"/>
+  <text x="690" y="282" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="bold" fill="#333">Nginx (v1.18)</text>
+  <text x="690" y="298" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#666">监听 0.0.0.0:443</text>
+
+  <rect x="530" y="310" width="320" height="55" rx="4" fill="#e8f5e9" stroke="#4caf50" stroke-width="1"/>
+  <text x="690" y="330" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#333">server_name paseo.up2ai.top;</text>
+  <text x="690" y="345" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#333">ssl_certificate /etc/letsencrypt/.../fullchain.pem;</text>
+  <text x="690" y="358" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#333">location / { proxy_pass http://127.0.0.1:8080; ... }</text>
+
+  <rect x="510" y="410" width="360" height="90" rx="6" fill="#fff" stroke="#388e3c" stroke-width="1.5"/>
+  <text x="690" y="432" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="bold" fill="#333">Paseo Relay Server (Node.js)</text>
+  <text x="690" y="448" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#666">监听 127.0.0.1:8080</text>
+
+  <rect x="540" y="460" width="90" height="25" rx="4" fill="#e8f5e9" stroke="#4caf50" stroke-width="1"/>
+  <text x="585" y="477" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#333">Control</text>
+
+  <rect x="645" y="460" width="90" height="25" rx="4" fill="#e8f5e9" stroke="#4caf50" stroke-width="1"/>
+  <text x="690" y="477" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#333">Session</text>
+
+  <rect x="750" y="460" width="90" height="25" rx="4" fill="#e8f5e9" stroke="#4caf50" stroke-width="1"/>
+  <text x="795" y="477" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#333">Data</text>
+
+  <!-- 公网云（中间） -->
+  <ellipse cx="450" cy="150" rx="45" ry="28" fill="#fff9c4" stroke="#f9a825" stroke-width="2"/>
+  <text x="450" y="145" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#555">公网 / 互联网</text>
+  <text x="450" y="160" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="8" fill="#888">DNS + TLS</text>
+
+  <ellipse cx="200" cy="550" rx="45" ry="28" fill="#fff9c4" stroke="#f9a825" stroke-width="2"/>
+  <text x="200" y="545" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#555">公网 / 互联网</text>
+  <text x="200" y="560" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="8" fill="#888">wss://</text>
+
+  <!-- === 连接箭头 === -->
+  <!-- Mobile App → 公网（下行） -->
+  <line x1="450" y1="130" x2="450" y2="122" stroke="#7b1fa2" stroke-width="2" marker-end="url(#arrowhead-purple)"/>
+  <text x="460" y="110" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#7b1fa2">移动网络 / Wi-Fi</text>
+
+  <!-- 公网 → Nginx（下行） -->
+  <line x1="450" y1="178" x2="610" y2="260" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="510" y="210" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#666">wss:// :443</text>
+
+  <!-- Nginx → Relay（下行） -->
+  <line x1="690" y1="380" x2="690" y2="410" stroke="#4caf50" stroke-width="2" marker-end="url(#arrowhead-green)"/>
+  <text x="700" y="398" font-family="system-ui, -apple-system, sans-serif" font-size="8" fill="#4caf50">ws://</text>
+
+  <!-- Relay → 公网（左下） -->
+  <line x1="580" y1="500" x2="250" y2="550" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="380" y="520" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#666">wss:// :443</text>
+
+  <!-- 公网 → Daemon（左下） -->
+  <line x1="200" y1="578" x2="200" y2="610" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="140" y="595" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#666">wss:// paseo.up2ai.top</text>
+
+  <!-- CLI ↔ Daemon（本地 ws://） -->
+  <line x1="140" y1="710" x2="170" y2="710" stroke="#1976d2" stroke-width="1.5" marker-end="url(#arrowhead-blue)"/>
+  <line x1="170" y1="720" x2="140" y2="720" stroke="#1976d2" stroke-width="1.5" marker-end="url(#arrowhead-blue)"/>
+  <text x="155" y="705" font-family="system-ui, -apple-system, sans-serif" font-size="8" fill="#1976d2">ws://</text>
+
+  <!-- Daemon → DNS（本地） -->
+  <line x1="570" y1="740" x2="600" y2="740" stroke="#ef6c00" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  <text x="585" y="735" font-family="system-ui, -apple-system, sans-serif" font-size="8" fill="#ef6c00">resolve</text>
+
+  <!-- Daemon → 公网（右侧上行） -->
+  <line x1="460" y1="670" x2="580" y2="500" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="500" y="600" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#666">wss://</text>
+
+  <!-- === 图例 === -->
+  <rect x="30" y="805" width="280" height="45" rx="6" fill="#fafafa" stroke="#ddd" stroke-width="1"/>
+  <text x="45" y="823" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="bold" fill="#333">图例</text>
+
+  <line x1="45" y1="835" x2="80" y2="835" stroke="#1976d2" stroke-width="2"/>
+  <text x="90" y="840" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#333">ws:// 本地明文 (localhost)</text>
+
+  <line x1="45" y1="855" x2="80" y2="855" stroke="#666" stroke-width="2"/>
+  <text x="90" y="860" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#333">wss:// 公网加密 (TLS 1.2/1.3)</text>
+</svg>
