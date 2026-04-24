@@ -267,3 +267,238 @@ App / Desktop 启动
 | 云主机 (自托管) | Node.js Relay | 8080 | 127.0.0.1 | ws:// (Nginx 回环) |
 | Cloudflare 边缘 | Relay (DO) | 443 | relay.paseo.sh | wss:// (TLS) |
 | Cloudflare 边缘 | Web App | 443 | app.paseo.sh | https:// |
+
+---
+
+## 附录：腾讯云自托管 Relay 部署实战
+
+> 记录时间：2026-04-24
+> 部署节点：腾讯云广州 (tencent_gz_6)
+> 公网 IP：106.52.40.152
+
+### 部署架构
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  腾讯云 CVM (Ubuntu 22.04)                                   │
+│                                                              │
+│  ┌──────────────────────┐     ┌──────────────────────────┐  │
+│  │ Nginx                │     │ Node.js Relay            │  │
+│  │ 0.0.0.0:443 (wss://) │────►│ 127.0.0.1:8080 (ws://)   │  │
+│  │ 0.0.0.0:80           │     │ /opt/paseo-relay/        │  │
+│  └──────────────────────┘     └──────────────────────────┘  │
+│         │                                               │    │
+│         ▼                                               ▼    │
+│  Let's Encrypt (paseo.up2ai.top)              relay session │
+│  自签名证书 (IP 直连 fallback)                                │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼ wss:// / ws://
+                    ┌─────────────────────┐
+                    │   Mobile / Desktop  │
+                    │   Paseo App         │
+                    └─────────────────────┘
+```
+
+### 1. Relay 服务部署
+
+```bash
+# 安装 Node.js 依赖并构建
+cd /opt/paseo-relay
+npm ci
+npm run build
+
+# 直接用 node 运行（比 Docker 更轻量）
+nohup node /opt/paseo-relay/dist/nodejs-adapter.js > /var/log/paseo-relay.log 2>&1 &
+```
+
+**环境变量**（通过 systemd 服务或 docker-compose 传入）：
+
+```yaml
+# docker-compose.yml 参考
+services:
+  relay:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"   # 仅回环，不暴露公网
+    environment:
+      - PORT=8080
+      - HOST=0.0.0.0
+      - MAX_BUFFER=200
+```
+
+> ⚠️ **关键**：Relay 本身监听 `127.0.0.1:8080`（或 `0.0.0.0:8080` + 安全组限制），**不要直接暴露到公网**。Nginx 负责 TLS 终止和反向代理。
+
+### 2. Nginx 配置
+
+```nginx
+# /etc/nginx/sites-enabled/paseo-relay
+
+# 域名访问（正式证书）
+server {
+    listen 443 ssl;
+    server_name paseo.up2ai.top;
+
+    ssl_certificate /etc/letsencrypt/live/paseo.up2ai.top/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/paseo.up2ai.top/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 86400;
+        proxy_buffering off;
+    }
+}
+
+# IP 直连 fallback（自签名证书，用于无域名场景）
+server {
+    listen 443 ssl default_server;
+    server_name _;
+
+    ssl_certificate /etc/nginx/certs/ip-cert.pem;
+    ssl_certificate_key /etc/nginx/certs/ip-key.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 86400;
+        proxy_buffering off;
+    }
+}
+
+# HTTP 重定向到 HTTPS
+server {
+    listen 80;
+    server_name paseo.up2ai.top;
+    return 301 https://$server_name$request_uri;
+}
+```
+
+### 3. 踩坑记录：域名备案陷阱
+
+#### 现象
+
+- `curl https://paseo.up2ai.top/health` → **连接重置** (`ECONNRESET`)
+- `curl -k https://106.52.40.152:443/health`（无 SNI）→ **成功**（返回自签名证书）
+- 服务器本地 `curl https://localhost/health` → **成功**
+
+#### 根因
+
+腾讯云对**未备案域名**的 HTTP/HTTPS 流量进行拦截：
+
+```bash
+$ curl -I http://paseo.up2ai.top/
+HTTP/1.1 302 OK
+Location: https://dnspod.qcloud.com/static/webblock.html?d=paseo.up2ai.top
+```
+
+当客户端发送 SNI = `paseo.up2ai.top` 时，腾讯云的中间设备在 TLS 握手阶段直接重置连接（无法注入证书展示拦截页，故直接 RST）。
+
+#### 影响
+
+| 场景 | 结果 | 原因 |
+|------|------|------|
+| Daemon 配 `paseo.up2ai.top:443` | ❌ 无法连接 | SNI 触发拦截 |
+| Daemon 配 `106.52.40.152:443` | ❌ 证书被拒 | 返回自签名证书，Node.js 不信任 |
+| 手机配 `106.52.40.152:8080` | ✅ 可连接 | 明文 ws://，无 SNI，无证书问题 |
+
+#### 解决
+
+**最终采用 IP + 8080（明文 WebSocket）**：
+
+```json
+// ~/.paseo/config.json
+{
+  "daemon": {
+    "relay": {
+      "enabled": true,
+      "endpoint": "106.52.40.152:8080"
+    }
+  }
+}
+```
+
+> 虽然传输层是明文 ws://，但 Paseo 的 **E2EE（端到端加密）** 已保证消息内容安全。Relay 仅看到不透明字节，无法解密。
+
+#### 备用方案（如需域名 + TLS）
+
+1. **完成 ICP 备案**：向腾讯云提交备案申请，解除 DNSPod 拦截
+2. **使用已备案域名**：更换为其他已完成备案的域名
+3. **IP + 443 + 信任自签名证书**：配置 Node.js 环境变量 `NODE_EXTRA_CA_CERTS=/path/to/ip-cert.pem`
+
+### 4. 证书权限修复
+
+Let's Encrypt 证书默认目录权限为 `700`，nginx worker（`www-data`）无法读取：
+
+```bash
+# 修复目录权限
+sudo chmod 755 /etc/letsencrypt/archive /etc/letsencrypt/live
+sudo chmod 755 /etc/letsencrypt/archive/paseo.up2ai.top
+sudo chmod 755 /etc/letsencrypt/live/paseo.up2ai.top
+sudo chmod 644 /etc/letsencrypt/archive/paseo.up2ai.top/*
+
+sudo nginx -t
+sudo systemctl restart nginx
+```
+
+### 5. Daemon 端配置
+
+```bash
+# 配置文件路径
+~/.paseo/config.json
+
+# 关键字段
+{
+  "version": 1,
+  "daemon": {
+    "listen": "127.0.0.1:6767",
+    "relay": {
+      "enabled": true,
+      "endpoint": "106.52.40.152:8080"   // IP:端口，协议自动推断
+    }
+  }
+}
+```
+
+**协议推断规则**：
+- 端口 `443` → `wss://`（TLS）
+- 其他端口（如 `8080`）→ `ws://`（明文）
+
+### 6. 验证 checklist
+
+| 检查项 | 命令 | 期望结果 |
+|--------|------|----------|
+| Relay 进程运行 | `ss -tlnp \| grep 8080` | `0.0.0.0:8080` 监听 |
+| Nginx 运行 | `ss -tlnp \| grep 443` | `0.0.0.0:443` 监听 |
+| Relay health | `curl http://106.52.40.152:8080/health` | `{"status":"ok"}` |
+| Nginx → Relay | `curl -k https://localhost/health` | `{"status":"ok"}` |
+| Daemon 连接 | `tail -f ~/.paseo/daemon.log` | `relay_control_connected` |
+
+### 7. 日志定位问题
+
+```bash
+# Daemon 端（MacBook）
+tail -f ~/.paseo/daemon.log | grep relay
+
+# Relay 端（云服务器）
+sudo journalctl -u paseo-relay -f
+# 或直接看 node 输出
+tail -f /var/log/paseo-relay.log
+```
+
+**常见错误码**：
+
+| 日志 | 含义 | 解决 |
+|------|------|------|
+| `self-signed certificate` | Node.js 拒绝自签名证书 | 改用 IP:8080 或导入 CA |
+| `ECONNRESET` | TLS 握手被中间设备重置 | 检查域名备案状态 |
+| `Hello timeout` | 手机端未在 15s 内完成配对握手 | 刷新 App 重连 |
+| `bad key share` | nginx + OpenSSL 3.0 TLS 1.3 兼容问题 | 禁用 TLS 1.3: `ssl_protocols TLSv1.2;` |
